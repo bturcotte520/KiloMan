@@ -56,13 +56,20 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState, jumpMo
   const monstersRef = useRef<MonsterState[]>([]);
   const keysRef = useRef<{ [key: string]: boolean }>({});
   const logoRef = useRef<HTMLImageElement | null>(null);
+  const avatarRef = useRef<HTMLImageElement | null>(null);
 
-  // Load Logo
+  // Load Logo and Avatar
   useEffect(() => {
     const img = new Image();
     img.src = '/KiloLogo.png';
     img.onload = () => {
       logoRef.current = img;
+    };
+
+    const avatarImg = new Image();
+    avatarImg.src = 'https://github.com/bturcotte520.png';
+    avatarImg.onload = () => {
+      avatarRef.current = avatarImg;
     };
   }, []);
 
@@ -240,16 +247,21 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState, jumpMo
     // Torso
     ctx.fillRect(cx - 10, y + 15 + bob, 20, 20);
 
-    // Head
-    ctx.fillStyle = '#fef08a'; // Yellow 200
-    ctx.beginPath();
-    ctx.arc(cx, y + 10 + bob, 12, 0, Math.PI * 2);
-    ctx.fill();
+    // Head (Avatar)
+    if (avatarRef.current) {
+      ctx.drawImage(avatarRef.current, cx - 12, y + 10 + bob - 12, 24, 24);
+    } else {
+      // Fallback: Yellow circle head
+      ctx.fillStyle = '#fef08a'; // Yellow 200
+      ctx.beginPath();
+      ctx.arc(cx, y + 10 + bob, 12, 0, Math.PI * 2);
+      ctx.fill();
 
-    // Eyes (Directional)
-    ctx.fillStyle = '#000';
-    const eyeDir = p.facing === 1 ? 4 : -4;
-    ctx.fillRect(cx + eyeDir - 2, y + 8 + bob, 4, 4);
+      // Eyes (Directional)
+      ctx.fillStyle = '#000';
+      const eyeDir = p.facing === 1 ? 4 : -4;
+      ctx.fillRect(cx + eyeDir - 2, y + 8 + bob, 4, 4);
+    }
 
     ctx.restore();
   };
